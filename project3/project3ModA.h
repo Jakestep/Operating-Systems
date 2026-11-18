@@ -39,8 +39,10 @@ void* threshold_operation(void *arg){
 
     
     for (int i=start_index;i<end_index;i++){
-        my_image[i]=(my_image[i]>threshold)?255:0;
+        my_image[i]=((unsigned char)my_image[i]>threshold)?255:0;
     }
+
+    pthread_exit(NULL);
     
 }
 
