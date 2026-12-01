@@ -1,3 +1,16 @@
+/*  CRITICAL SECTION PROBLEM
+*   
+*   The current completed code does not always satisfy the "Bounded Waiting" requirement of the critical section problem.
+*   The producer and consumer threads can technically wait indefinitely to enter the critical section, because
+*   there is no mechanism that prevents one thread from repeatedly winning the lock and entering their critical section
+*   while the other thread continues to wait.
+*
+*   The program output demonstrates this issue, as you can see that at times both threads repeatedly print a new output message without
+*   having alternated with the other thread. This indicates that either the producer or consumer thread has secured the lock multiple times in a row
+*   and entered its critical section, while the other thread has continued to wait.
+*
+*/
+
 #ifndef PROJECT4MODA
 #define PROJECT4MODA
 
@@ -8,8 +21,7 @@
 #include <stdbool.h>
 #include <pthread.h> /*for pthread library*/
 #include <unistd.h> /* For sleep()*/
-
-#include <threads.h>
+#include <threads.h>   
 
 #define BUFFER_SIZE 10
 #define THRD_COUNT 2
@@ -61,6 +73,10 @@ void* producer(void *arg){
         to avoid busy waiting.
         */
 
+        while(!__sync_bool_compare_and_swap(&lock, 0, 1)){
+            sleep(1);
+        }
+
         /*
         =================================
         Critical Section
@@ -81,6 +97,8 @@ void* producer(void *arg){
         /*
         ToDo3: Release the lock
         */
+
+        lock = 0;
 
         //sleep(1);
         
@@ -122,6 +140,10 @@ void* consumer(void *arg){
         Also, if a thread fails to aquire the lock, sleep for 1 second (i.e., sleep(1))
         to avoid busy waiting.
         */
+
+        while(!__sync_bool_compare_and_swap(&lock, 0, 1)){
+            sleep(1);
+        }
         
         /*
         =================================
@@ -141,6 +163,8 @@ void* consumer(void *arg){
         /*
         ToDo4: Release the lock
         */
+
+        lock = 0;
 
         /*
         =================================
